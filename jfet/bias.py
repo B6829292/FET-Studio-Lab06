@@ -27,9 +27,6 @@ class BiasResult:
 
     @property
     def margin_v(self):
-        # Treat only floating-point roundoff at the saturation boundary as zero.
-        if isclose(self.vds_v, self.minimum_vds_v, rel_tol=1e-14):
-            return 0.0
         return self.vds_v - self.minimum_vds_v
 
     @property
@@ -62,10 +59,16 @@ def _find_current(device: JFET, rs_kohm: float) -> float:
 def solve_bias(device: JFET, circuit: Circuit) -> BiasResult:
     """Calculate voltages for a validated circuit. BiasResult checks saturation."""
     current = _find_current(device, circuit.rs_kohm)
-    vd = circuit.vdd_v - current * circuit.rd_kohm
+    drain_drop = current * circuit.rd_kohm
+    vd = circuit.vdd_v - drain_drop
     vs = current * circuit.rs_kohm
     vgs = -vs
     vds = vd - vs
     if not isfinite(vds):
         raise ValueError("VDS outside numeric range")
-    return BiasResult(current, vgs, vds, vgs - device.vp_v)
+    minimum = vgs - device.vp_v
+    # VDS >= VGS - VP simplifies to VDD >= ID*RD - VP. Comparing before
+    # subtracting two large drops avoids magnifying roundoff at small VDS.
+    if isclose(circuit.vdd_v, drain_drop - device.vp_v, rel_tol=1e-14):
+        vds = minimum
+    return BiasResult(current, vgs, vds, minimum)

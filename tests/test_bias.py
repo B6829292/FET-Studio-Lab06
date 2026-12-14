@@ -34,6 +34,17 @@ class BiasTests(unittest.TestCase):
         self.assertEqual(q.margin_v, 0)
         self.assertFalse(solve_bias(device, Circuit(11.1 - 1e-10, 1, 1)).saturated)
 
+    def test_j10_small_vds_after_large_drain_drop(self):
+        # 0.6 mA * 22 kOhm = 13.2 V. VDS = 14 - 13.2 - 0.6 = 0.2 V.
+        device = JFET(9.6, -0.8)
+        q = solve_bias(device, Circuit(14, 22, 1))
+        self.assertTrue(q.saturated)
+        self.assertAlmostEqual(q.current_ma, 0.6)
+        self.assertAlmostEqual(q.vds_v, 0.2)
+        self.assertEqual(q.margin_v, 0)
+        self.assertLess(solve_bias(device, Circuit(14 - 1e-10, 22, 1)).margin_v, 0)
+        self.assertGreater(solve_bias(device, Circuit(14 + 1e-10, 22, 1)).margin_v, 0)
+
     def test_changed_device_and_resistors(self):
         # ID = 3 mA gives VGS = -3 V, half of VP, so ID = IDSS/4.
         point = solve_bias(JFET(12, -6), Circuit(18, 1.5, 1))

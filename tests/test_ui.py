@@ -9,6 +9,53 @@ from jfet.ui import Analyzer
 
 
 class InteractiveTests(unittest.IsolatedAsyncioTestCase):
+    async def test_f6_shows_the_current_calculation_and_preserves_inputs(self):
+        app = Analyzer(auto_open=False)
+        async with app.run_test(size=(80, 24)) as pilot:
+            await pilot.press("f6")
+            details = app.screen.query_one("#step-body", Static).content.plain
+            self.assertIn("8 mA", details)
+            self.assertIn("Reject (VGS < VP)", details)
+            self.assertIn("9 V ≥ 2 V", details)
+            self.assertIn("1 kΩ", details)
+            self.assertIn("−4 V ≤ VGS ≤ 0 V", details)
+            await pilot.press("escape")
+            app.field("vdd").value = "6"
+            await pilot.pause()
+            self.assertTrue(await pilot.click("#steps"))
+            warning = app.screen.query_one("#step-body", Static).content.plain
+            self.assertIn("WARNING", warning)
+            self.assertNotIn("2 mA", warning)
+            self.assertNotIn("9 V", warning)
+            await pilot.press("f6")
+            self.assertEqual(app.calculation.circuit.vdd_v, 6)
+            await pilot.press("f1")
+            app.field("idss").value = "12"
+            await pilot.press("f6")
+            self.assertIn("= 3 mA", app.screen.query_one("#step-body", Static).content.plain)
+            await pilot.click("#close-steps")
+            app.field("vp").value = "0"
+            await pilot.pause()
+            self.assertTrue(app.query_one("#steps", Button).disabled)
+            await pilot.press("f6")
+            self.assertEqual(len(app.screen_stack), 1)
+
+    async def test_short_steps_view_scrolls_to_the_saturation_check(self):
+        app = Analyzer(auto_open=False)
+        async with app.run_test(size=(62, 18)) as pilot:
+            await pilot.press("f6")
+            await pilot.pause()
+            pane = app.screen.query_one("#step-scroll")
+            frame = app.screen.query_one("#step-card")
+            self.assertLess(pane.region.bottom, frame.region.bottom)
+            self.assertGreater(pane.max_scroll_y, 0)
+            pane.scroll_end(animate=False)
+            await pilot.pause()
+            self.assertEqual(pane.scroll_y, pane.max_scroll_y)
+            await pilot.resize_terminal(100, 30)
+            await pilot.pause()
+            self.assertEqual(pane.max_scroll_y, 0)
+
     async def test_enter_advances_and_invalid_input_hides_old_answer(self):
         app = Analyzer(auto_open=False)
         async with app.run_test(size=(100, 28)) as pilot:

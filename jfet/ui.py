@@ -11,11 +11,13 @@ from rich.text import Text
 from textual import on, work
 from textual.app import App, ComposeResult
 from textual.containers import Horizontal, Vertical, VerticalScroll
+from textual.screen import ModalScreen
 from textual.widgets import Button, Input, Static
 
 from .bias import BiasResult, Circuit, solve_bias
 from .model import JFET
 from .scope import AMBER, DIM, INK, MINT, Scope
+from .steps import calculation_steps
 
 FIELDS = {
     "idss": ("IDSS", "mA", "8"), "vp": ("VP", "V", "-4"),
@@ -26,7 +28,7 @@ MODES = {
     "bias": ("idss", "vp", "vdd", "rd", "rs"),
     "transfer": ("idss", "vp", "vgs", "start", "stop"),
 }
-HINT = "Enter  Next field     Tab  Navigate     F5  Plot"
+HINT = "Enter  Next     Tab  Navigate     F5  Plot"
 NAV = {
     "transfer": ("F1  Transfer", "F1 Curve"),
     "bias": ("F2  Self-bias", "F2 Bias"),
@@ -90,13 +92,52 @@ def reading(result, roomy=False):
     return out
 
 
+class StepsScreen(ModalScreen):
+    """Read-only explanation of the validated inputs at the time of opening."""
+    BINDINGS = [("escape", "close", "Back"), ("f6", "close", "Back")]
+
+    def __init__(self, data):
+        super().__init__()
+        self.data = data
+
+    def compose(self):
+        colors = {"section": f"bold {INK}", "normal": "#bee2fc", "pass": f"bold {MINT}",
+                  "muted": DIM, "reject": "#ff9c8c", "warning": f"bold {AMBER}"}
+        data = self.data
+        body = Text()
+        for role, line in calculation_steps(data.device, data.points, data.probe,
+                                            data.circuit, data.point):
+            if body:
+                body.append("\n\n" if role == "section" else "\n")
+            # Keep --steps ASCII-safe while the terminal uses mathematical symbols.
+            line = (line.replace("kOhm", "kΩ").replace(">=", "≥").replace("<=", "≤")
+                    .replace("*", "×").replace("^2", "²").replace(" -", " −").replace("(-", "(−"))
+            body.append(line, colors[role])
+        with Vertical(id="step-card"):
+            with Horizontal(id="step-heading"):
+                yield Static("Calculation steps", id="step-title")
+                yield Button("Esc  Back", id="close-steps", flat=True)
+            with VerticalScroll(id="step-scroll"):
+                yield Static(body, id="step-body", markup=False)
+
+    def on_resize(self, event):
+        # Reserve two border rows and the three-row heading inside the modal.
+        height = max(3, event.size.height * 95 // 100 - 5)
+        self.query_one("#step-scroll").styles.max_height = height
+
+    @on(Button.Pressed, "#close-steps")
+    def action_close(self):
+        self.dismiss()
+
+
 class Analyzer(App):
     TITLE = "JFET Analyzer"
     CSS_PATH = "ui.tcss"
     BINDINGS = [
         ("f1", "mode('transfer')", "Transfer"), ("f2", "mode('bias')", "Self-bias"),
         ("f3", "mode('tests')", "Validation"), ("f4", "reset", "Reset"),
-        ("f5", "plot", "Run & plot"), ("escape", "quit", "Exit"),
+        ("f5", "plot", "Run & plot"), ("f6", "steps", "Calculation steps"),
+        ("escape", "quit", "Exit"),
     ]
 
     def __init__(self, output=Path("outputs/run.png"), auto_open=True):
@@ -140,6 +181,7 @@ class Analyzer(App):
                 yield Button("Run checks again", id="rerun", flat=True)
         with Horizontal(id="footer"):
             yield Static(id="message", markup=False)
+            yield Button("F6  Steps", id="steps", flat=True)
             yield Static("ENG29 2121  /  LAB 05", id="course")
 
     def on_mount(self):
@@ -176,6 +218,7 @@ class Analyzer(App):
         for key in ("bias", "transfer", "tests"):
             self.query_one("#" + key).set_class(key == mode, "selected")
         self.query_one("#checks").display = mode == "tests"
+        self.query_one("#steps").display = mode != "tests"
         self.query_one("#bench").display = mode != "tests"
         self.query_one("#page").scroll_home(animate=False)
         if mode == "tests":
@@ -245,6 +288,7 @@ class Analyzer(App):
         panel.set_class(bool(warning) or not self.calculation, "warning")
         panel.update(text)
         self.query_one("#graph").refresh()
+        self.query_one("#steps", Button).disabled = self.calculation is None or self.busy
         self.query_one("#plot", Button).disabled = not self.calculation or self.busy
         if not self.busy:
             self.message(HINT)
@@ -270,6 +314,8 @@ class Analyzer(App):
         elif key.startswith("preset"):
             self.field("vdd" if self.mode == "bias" else "idss").value = key[6:]
             self.refresh_values()
+        elif key == "steps":
+            self.action_steps()
         elif key == "plot":
             self.action_plot()
         elif key == "reset":
@@ -287,7 +333,15 @@ class Analyzer(App):
         self.busy = busy
         self.query_one("#plot", Button).disabled = busy or not self.calculation
         self.query_one("#rerun", Button).disabled = busy
+        self.query_one("#steps", Button).disabled = busy or self.calculation is None
         self.message(status)
+
+    def action_steps(self):
+        if self.busy or self.mode not in MODES:
+            return
+        self.refresh_values()
+        if self.calculation is not None:
+            self.push_screen(StepsScreen(self.calculation))
 
     def action_plot(self):
         if self.busy or self.mode not in MODES:
