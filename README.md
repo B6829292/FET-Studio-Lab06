@@ -6,7 +6,7 @@
 
 ![หน้าจอกรอกค่าและกราฟสดของ JFET Analyzer](docs/screenshots/terminal-bias.png)
 
-[ติดตั้งและรัน](#setup) · [การตัดสินใจออกแบบ](docs/design.md#design-review) · [ผลทดลอง](docs/validation.md#step-7) · [ซ้อมตอบ 5 ข้อ](docs/practice.md) · [เอกสารโครงการ](#project-docs)
+[ติดตั้งและรัน](#setup) · [ขอบเขต](docs/ideas.md#project-scope) · [แผนภาพและการตรวจแบบ](docs/design.md#architecture) · [ผลทดลอง](docs/validation.md#step-7) · [ซ้อมตอบ 5 ข้อ](docs/practice.md) · [เอกสารโครงการ](#project-docs)
 
 ## ทดลองใน Terminal
 
@@ -153,8 +153,10 @@ python -m jfet bias --idss 9.6 --vp -0.8 --vdd 14 --rd 22 --rs 1 --steps --no-pl
 
 | เอกสาร | เนื้อหา |
 |---|---|
-| [แนวคิดและการทบทวน](docs/ideas.md) | แนวคิดเดิมที่ผู้ทำโครงงานเล่าย้อนหลังด้วยคำของตนเอง และสองข้อเสนอที่พิจารณาร่วมกับ AI |
-| [ข้อกำหนดและสถาปัตยกรรม](docs/design.md) | ขอบเขต หน่วย เกณฑ์ยอมรับ แผนภาพ Mermaid วิธีหาราก และการทบทวนแบบก่อนกับหลังเพิ่ม F6 |
+| [Step 1 · แนวคิดและขอบเขต](docs/ideas.md) | แนวคิดที่เล่าย้อนหลัง 5 ข้อ [ความสามารถขั้นต่ำ สิ่งที่ตัดออก และเหตุผลของผู้ทำโครงงาน](docs/ideas.md#project-scope) |
+| [Step 2 · AI Review](docs/ideas.md#ai-review) | ข้อเสนอเรื่องเครื่องหมายจุด Q และการใช้หน่วย พร้อมเหตุผลในการตัดสินใจ |
+| [Step 3 · ข้อกำหนด](docs/design.md) | ขอบเขต หน่วย ข้อกำหนดของข้อมูลเข้าและผลลัพธ์ และเกณฑ์ยอมรับ |
+| [Step 4 · แผนภาพระบบ](docs/design.md#architecture) | [ภาพขนาดเต็ม](docs/architecture.svg) · [ผลตรวจแผนภาพของผู้ทำโครงงาน](docs/design.md#design-approval) · [ประวัติการอนุมัติแบบ](docs/design.md#design-review) |
 | [หลักฐานการตรวจผล](docs/validation.md) | ค่าคาดหมาย ผลจากโปรแกรม ขั้นตอนแทนค่า และคำสั่งรันซ้ำ |
 | [คำตอบทบทวนก่อนส่ง](docs/review.md) | คำอธิบายของผู้ทำโครงงานเรื่อง 15 V กับ 6 V และแนวตอบคำถามท้ายใบงาน 5 ข้อ |
 | [ซ้อมอธิบายวงจร](docs/practice.md) | คำถามแบบเปิดเฉลยทีละข้อ พร้อมวิธีสาธิตและโจทย์เปลี่ยน RD เป็น 3 kΩ |

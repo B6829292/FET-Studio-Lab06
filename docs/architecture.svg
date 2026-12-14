@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1060" viewBox="0 0 800 1060" role="img" aria-labelledby="title desc">
+  <title id="title">JFET Analyzer — DC data flow</title>
+  <desc id="desc">Inputs are validated before computing a transfer curve. Self-bias also finds the physical root and checks saturation. Only a valid operating point is marked. The same result feeds the CLI, live graph, PNG and worked steps.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" markerWidth="8" markerHeight="8" refX="9" refY="5" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10Z" fill="#41627a"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; font-size: 20px; fill: #153b54 }
+      .head { font-weight: 700; font-size: 24px }
+      .label { font-weight: 700; font-size: 17px; letter-spacing: 1px; fill: #076961 }
+      .code { font: 18px Consolas, "Liberation Mono", monospace; fill: #405c72 }
+      .muted { fill: #466377; font-size: 18px }
+      .box { fill: #fff; stroke: #b8cdd9; stroke-width: 1.6 }
+      .path { fill: none; stroke: #41627a; stroke-width: 2.5; stroke-linejoin: round; marker-end: url(#arrow) }
+      .green { fill: #006354 }
+      .amber { fill: #914309 }
+      .red { fill: #9c2f44 }
+    </style>
+  </defs>
+  <rect width="800" height="1060" rx="18" fill="#f2f7fa"/>
+  <path d="M18 0H782Q800 0 800 18V80H0V18Q0 0 18 0" fill="#11344c"/>
+  <text x="28" y="51" style="fill:#fff;font-weight:700;font-size:30px">JFET Analyzer</text>
+  <text x="770" y="49" text-anchor="end" style="fill:#99eed9;font-weight:600">LAB 05   /   DC data flow</text>
+
+  <rect class="box" x="26" y="102" width="748" height="93" rx="12"/>
+  <text x="48" y="139" class="head">Input</text>
+  <text x="751" y="138" class="code" text-anchor="end">__main__.py   /   ui.py</text>
+  <text x="48" y="173">CLI or terminal form</text>
+  <text x="751" y="173" text-anchor="end">IDSS · VP · VGS · VDD · RD · RS</text>
+  <path class="path" d="M225 195V231"/>
+
+  <rect class="box" x="26" y="234" width="398" height="102" rx="12"/>
+  <text x="48" y="270" class="head">Validate inputs</text>
+  <text x="48" y="299">Finite values · sign · range</text>
+  <text x="48" y="322" class="code">model.py  /  bias.py  /  ui.py</text>
+  <path class="path" d="M424 285H499"/>
+  <text x="462" y="273" class="muted" text-anchor="middle">Invalid</text>
+  <rect x="502" y="234" width="272" height="102" rx="12" fill="#fff1f2" stroke="#dda2a9"/>
+  <text x="522" y="268" class="head red">Input error</text>
+  <text x="522" y="296">Fix the marked field</text>
+  <text x="522" y="320" class="muted">No new plot · CLI exit 2</text>
+
+  <path class="path" d="M225 336V372H182V402"/>
+  <path class="path" d="M225 372H574V402"/>
+  <circle cx="225" cy="372" r="4.5" fill="#41627a"/>
+  <text x="237" y="361" class="muted">Valid inputs</text>
+
+  <rect class="box" x="26" y="405" width="312" height="333" rx="12"/>
+  <text x="48" y="439" class="label">BOTH MODES</text>
+  <text x="48" y="472" class="head">Transfer model</text>
+  <text x="48" y="503" class="code">model.py</text>
+  <text x="48" y="540" class="code">transfer_curve()</text>
+  <text x="48" y="566" class="code">drain_current()</text>
+  <path d="M48 588H316" stroke="#c1d5df"/>
+  <text x="48" y="619" font-weight="600">201 samples</text>
+  <text x="48" y="650">VGS (V) → ID (mA)</text>
+  <text x="48" y="684" class="muted">Cutoff if VGS ≤ VP</text>
+  <text x="48" y="712" class="muted">Transfer probe optional</text>
+
+  <rect class="box" x="374" y="405" width="400" height="139" rx="12"/>
+  <text x="396" y="439" class="label">SELF-BIAS ONLY</text>
+  <text x="396" y="472" class="head">Solve for ID</text>
+  <text x="750" y="470" text-anchor="end" class="code">bias.py</text>
+  <text x="396" y="503">Bisection using drain_current()</text>
+  <text x="396" y="530" class="muted">Keep VP ≤ VGS = −ID × RS ≤ 0</text>
+  <path class="path" d="M574 544V571"/>
+  <rect x="374" y="574" width="400" height="57" rx="12" fill="#dcecf5" stroke="#98bdcf"/>
+  <text x="574" y="610" text-anchor="middle" font-weight="700">Saturation · VDS ≥ VGS − VP?</text>
+  <path class="path" d="M469 631V668"/>
+  <path class="path" d="M678 631V668"/>
+  <text x="480" y="655" class="muted">Yes</text>
+  <text x="689" y="655" class="muted">No</text>
+  <rect x="374" y="671" width="190" height="67" rx="10" fill="#ddf5ec" stroke="#8bc7b6"/>
+  <text x="469" y="698" text-anchor="middle" class="green" font-weight="700">Q-point</text>
+  <text x="469" y="723" text-anchor="middle" class="green" font-size="18">Mark on plot</text>
+  <rect x="582" y="671" width="192" height="67" rx="10" fill="#fff0dc" stroke="#e2b981"/>
+  <text x="678" y="698" text-anchor="middle" class="amber" font-weight="700">Warning</text>
+  <text x="678" y="723" text-anchor="middle" class="amber">No Q marker</text>
+  <path class="path" d="M182 738V782"/>
+  <path class="path" d="M469 738V782"/>
+  <path class="path" d="M678 738V782"/>
+
+  <rect class="box" x="26" y="785" width="748" height="143" rx="12"/>
+  <text x="48" y="820" class="head">Results and plots</text>
+  <text x="751" y="818" text-anchor="end" class="muted">mA · kΩ · V</text>
+  <path d="M48 839H752M262 850V912M527 850V912" stroke="#c1d5df"/>
+  <text x="144" y="875" text-anchor="middle" font-weight="600">CLI / form</text>
+  <text x="144" y="903" text-anchor="middle" class="muted">Values and status</text>
+  <text x="394" y="875" text-anchor="middle" font-weight="600">Live plot / PNG</text>
+  <text x="394" y="903" text-anchor="middle" class="code">scope.py · plot.py</text>
+  <text x="647" y="875" text-anchor="middle" font-weight="600">F6 / --steps</text>
+  <text x="647" y="903" text-anchor="middle" class="code">steps.py</text>
+  <path class="path" d="M400 928V964"/>
+  <rect x="26" y="967" width="748" height="72" rx="12" fill="#103c49"/>
+  <text x="48" y="1011" style="fill:#9af4d8;font-weight:700;font-size:22px">Student check</text>
+  <text x="751" y="1011" text-anchor="end" style="fill:#fff">Compare with hand calculations · J1–J5</text>
+</svg>
