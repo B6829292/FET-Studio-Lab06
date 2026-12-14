@@ -305,7 +305,7 @@ class Analyzer(App):
             self.field(order[order.index(key) + 1]).focus()
 
     @on(Button.Pressed)
-    def button_pressed(self, event):
+    async def button_pressed(self, event):
         key = event.button.id
         if key in ("transfer", "bias", "tests"):
             self.action_mode(key)
@@ -315,7 +315,7 @@ class Analyzer(App):
             self.field("vdd" if self.mode == "bias" else "idss").value = key[6:]
             self.refresh_values()
         elif key == "steps":
-            self.action_steps()
+            await self.action_steps()
         elif key == "plot":
             self.action_plot()
         elif key == "reset":
@@ -336,12 +336,12 @@ class Analyzer(App):
         self.query_one("#steps", Button).disabled = busy or self.calculation is None
         self.message(status)
 
-    def action_steps(self):
+    async def action_steps(self):
         if self.busy or self.mode not in MODES:
             return
         self.refresh_values()
         if self.calculation is not None:
-            self.push_screen(StepsScreen(self.calculation))
+            await self.push_screen(StepsScreen(self.calculation))
 
     def action_plot(self):
         if self.busy or self.mode not in MODES:

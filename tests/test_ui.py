@@ -13,6 +13,7 @@ class InteractiveTests(unittest.IsolatedAsyncioTestCase):
         app = Analyzer(auto_open=False)
         async with app.run_test(size=(80, 24)) as pilot:
             await pilot.press("f6")
+            await pilot.pause()
             details = app.screen.query_one("#step-body", Static).content.plain
             self.assertIn("8 mA", details)
             self.assertIn("Reject (VGS < VP)", details)
@@ -23,6 +24,7 @@ class InteractiveTests(unittest.IsolatedAsyncioTestCase):
             app.field("vdd").value = "6"
             await pilot.pause()
             self.assertTrue(await pilot.click("#steps"))
+            await pilot.pause()
             warning = app.screen.query_one("#step-body", Static).content.plain
             self.assertIn("WARNING", warning)
             self.assertNotIn("2 mA", warning)
@@ -31,9 +33,12 @@ class InteractiveTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(app.calculation.circuit.vdd_v, 6)
             await pilot.press("f1")
             app.field("idss").value = "12"
+            await pilot.pause()
             await pilot.press("f6")
+            await pilot.pause()
             self.assertIn("= 3 mA", app.screen.query_one("#step-body", Static).content.plain)
-            await pilot.click("#close-steps")
+            self.assertTrue(await pilot.click("#close-steps"))
+            self.assertEqual(len(app.screen_stack), 1)
             app.field("vp").value = "0"
             await pilot.pause()
             self.assertTrue(app.query_one("#steps", Button).disabled)
