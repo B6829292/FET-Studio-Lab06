@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.py[cod]
+.mplconfig/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+outputs/run*.png

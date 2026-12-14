@@ -1,0 +1,145 @@
+# Lab 05 · JFET Analyzer
+
+**ENG29 2121 · Computer Programming for Electrical Engineers · 2/2569**
+
+เครื่องมือ Python สำหรับตรวจคำตอบที่คำนวณมือด้วยกราฟ Transfer ของ N-channel JFET และตรวจว่าใช้สมการ Shockley กับวงจร DC Self-Bias ได้หรือไม่ ค่าเริ่มต้นใช้ IDSS = 8 mA, VP = −4 V, VDD = 15 V, RD = 2 kΩ และ RS = 1 kΩ
+
+![หน้าจอกรอกค่าและกราฟสดของ JFET Analyzer](docs/screenshots/terminal-bias.png)
+
+[ติดตั้งและรัน](#setup) · [ผลทดลองของผู้ทำโครงงาน](docs/validation.md#step-7) · [สถาปัตยกรรม](docs/design.md#architecture) · [เอกสารโครงการ](#project-docs)
+
+## ทดลองใน Terminal
+
+บน Windows เมื่อติดตั้งตามขั้นตอนด้านล่างแล้ว ให้ดับเบิลคลิก **`lab05.cmd`** หรือรัน `python -m jfet ui` ในสภาพแวดล้อมที่ติดตั้งแพ็กเกจแล้ว แนะนำ Windows Terminal ขนาด 100 คอลัมน์ × 28 แถวขึ้นไป
+
+คลิกตัวเลขแล้วพิมพ์ค่าใหม่ได้เลย กด **Enter** เพื่อรับค่าที่เห็นและเลื่อนไปช่องถัดไป หรือใช้ **Tab** เลือกช่องและปุ่ม กราฟกับผลคำนวณเปลี่ยนทันที ถ้าป้อนค่าผิด โปรแกรมจะล้างผลเดิม ไฮไลต์ช่องที่ต้องแก้ และระงับการบันทึก
+
+| ปุ่ม | วิธีทดลอง |
+|---|---|
+| **F1 · Transfer** | ที่ VGS = −2 V ลองเลือก IDSS จาก 8 เป็น 12 mA กระแสจะเปลี่ยนจาก 2 เป็น 3 mA ช่อง From ที่เว้นว่างจะใช้ VP ปัจจุบัน |
+| **F2 · Self-bias** | กด F4 แล้วลองปุ่ม VDD ค่า 15 V, 8 V และ 6 V เพื่อดูจุด Q กรณีผ่านพอดี และคำเตือนตามลำดับ |
+| **F3 · Validation** | รันชุดทดสอบอ้างอิง 21 ข้อของสมการ กราฟ และคำสั่ง CLI แยกจากค่าที่กำลังกรอกอยู่ |
+| **F4 · Reset** | คืนค่าเริ่มต้นของโหมดที่เปิดอยู่ โดย IDSS กับ VP ใช้ร่วมกันทั้งสองโหมด |
+| **F5 · Run & open plot** | บันทึกกราฟเต็มใน `outputs/run.png` แล้วเปิดโปรแกรมดูภาพ กด Enter ในช่องสุดท้ายก็ได้ |
+| **Esc · Exit** | ออกจากโปรแกรม |
+
+ดู [โหมด Transfer](docs/screenshots/terminal-transfer.png) และ [หน้าจอเตือนที่ 6 V](docs/screenshots/terminal-warning.png) ถ้าต้องการบันทึกภาพโดยไม่เปิดโปรแกรมดูภาพ ให้ใช้ `python -m jfet ui --no-open`
+
+### กราฟที่บันทึกด้วย F5
+
+![วงจร Self-Bias และจุด Q ของ JFET ที่แหล่งจ่าย 15 V](outputs/self_bias.png)
+
+เส้นสีเขียวแสดงกระแสจากสมการ Shockley เส้นประสีส้มแสดงเงื่อนไข VGS = −ID·RS โปรแกรมตรวจแรงดันคร่อมทรานซิสเตอร์ก่อนทำเครื่องหมาย **Q** ที่จุดตัด
+
+<a id="setup"></a>
+
+## เริ่มใช้งาน
+
+ใช้ Python 3.11 ขึ้นไปสำหรับชุดกราฟนี้ ทดสอบด้วย Python 3.12.10, Matplotlib 3.11.2 และ Textual 8.2.8 หากมี Git ให้เปิด Terminal แล้วดาวน์โหลดโครงการด้วยคำสั่งนี้
+
+```bash
+git clone https://github.com/B6829292/JFET-Analyzer-Lab05.git
+cd JFET-Analyzer-Lab05
+```
+
+ถ้าดาวน์โหลด ZIP ให้แตกไฟล์แล้วเปิด Terminal ในโฟลเดอร์ที่มี `requirements.txt` และ `lab05.cmd`
+
+### ตรวจตัวเลขทันที
+
+สองคำสั่งนี้ใช้เฉพาะ Python มาตรฐาน
+
+```powershell
+python -m jfet transfer --vgs -2 --no-plot
+python -m jfet bias --vdd 15 --no-plot
+```
+
+คำสั่งแรกต้องได้ ID = 2 mA คำสั่งที่สองต้องได้ IDQ = 2 mA, VGSQ = −2 V, VDSQ = 9 V และสถานะ `SATURATION`
+
+### ตั้งค่ากราฟและรันชุดทดสอบ
+
+**Windows PowerShell** สำหรับเครื่องใหม่
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\lab05.cmd transfer --vgs -2 --out outputs/run-transfer.png
+.\lab05.cmd bias --vdd 15 --out outputs/run-bias.png
+.\.venv\Scripts\python.exe -m unittest discover -v
+```
+
+ตัวเรียก `lab05.cmd` จะเลือกใช้ `.venv` ในโครงการก่อน ตามด้วยสภาพแวดล้อม `%LOCALAPPDATA%\venvs\jfet-lab05` ถ้ามี แล้วจึงใช้ Python ใน PATH ดับเบิลคลิกเพื่อเปิดหน้ากรอกค่า หรือใช้คำสั่งเดิมเพื่อคำนวณครั้งเดียวได้ตามตัวอย่าง
+
+**macOS / Linux**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m jfet ui
+python -m jfet bias
+python -m unittest discover -v
+```
+
+## ทดลองเปลี่ยนพารามิเตอร์
+
+ใช้ `python -m jfet` ในสภาพแวดล้อมที่ติดตั้งแล้ว บน Windows ใช้ `.\lab05.cmd` แทนได้ทุกตัวอย่างด้านล่าง
+
+### 1. ตรวจค่ากระแสและกราฟ Transfer
+
+```powershell
+python -m jfet transfer --idss 8 --vp -4 --sweep -4 0 --vgs -2 --out outputs/run-8.png
+python -m jfet transfer --idss 12 --vp -4 --vgs -2 --out outputs/run-12.png
+```
+
+เมื่อ VGS = −2 V และ VP = −4 V กระแสเท่ากับหนึ่งในสี่ของ IDSS จึงได้ 2 mA และ 3 mA ตามลำดับ โปรแกรมเก็บ 201 จุดรวมปลายช่วงทั้งสองด้าน ใช้ `--vgs` เพื่อตรวจค่าเฉพาะจุด ถ้าค่านั้นอยู่นอกช่วงที่เลือกจะพิมพ์ค่าโดยไม่ขยายแกนกราฟ
+
+เปรียบเทียบกราฟ [IDSS = 8 mA](outputs/transfer_curve.png) กับ [IDSS = 12 mA](outputs/transfer_12.png)
+
+### 2. เปรียบเทียบแหล่งจ่าย 15 V และ 6 V
+
+```powershell
+python -m jfet bias --idss 8 --vp -4 --vdd 15 --rd 2 --rs 1 --out outputs/run-15v.png
+python -m jfet bias --idss 8 --vp -4 --vdd 6 --rd 2 --rs 1 --out outputs/run-6v.png
+```
+
+ผลหลักที่ 15 V
+
+```text
+SATURATION | Self-bias Q-point
+IDQ = 2 mA | VGSQ = -2 V | VDSQ = 9 V
+Required VDS >= 2 V | Margin = +7 V
+```
+
+ผลหลักที่ 6 V
+
+```text
+WARNING | Saturation model not applicable. No valid Q-point reported.
+Required VDS >= 2 V (VGS - VP)
+```
+
+![วงจรแหล่งจ่าย 6 V ที่ขึ้นคำเตือนและไม่ระบุจุด Q](outputs/low_supply.png)
+
+เมื่อเกณฑ์ไม่ผ่าน จะเห็นเส้นกราฟทั้งสองพร้อมคำเตือนและเกณฑ์แรงดัน โปรแกรมงดทำเครื่องหมายจุดตัดและงดรายงานกระแสทดลองเป็นคำตอบ ดู [วิธีคำนวณอ้างอิง J3–J5](docs/validation.md#j3)
+
+### หน่วย ขอบเขต และสถานะ
+
+- ป้อน `--idss` เป็น mA, `--rd` และ `--rs` เป็น kΩ, แรงดันเป็น V โดยพิมพ์เฉพาะตัวเลข
+- VP คือ VGS(off) ต้องติดลบ เมื่อ VGS ≤ VP ให้ ID ≈ 0 เมื่อ VGS > 0 โปรแกรมปฏิเสธค่าดังกล่าว
+- ใช้แบบจำลอง DC อุดมคติ IG ≈ 0 และ VG ≈ 0 ตรวจ VDS ≥ VGS − VP ไม่คำนวณจุดทำงานจริงนอก saturation
+- เมื่อเรียก `python -m jfet` โดยไม่มีคำสั่งย่อยจะรัน `bias` ค่าเริ่มต้น หากไม่ระบุ `--out` จะเขียนทับ `outputs/run.png` เมื่อสร้างกราฟสำเร็จ ใช้ `--no-plot` เพื่อดูตัวเลขอย่างเดียว
+- สำหรับคำสั่ง `transfer` และ `bias` รหัสออก `0` คือสำเร็จ, `1` คือเตือนเรื่องขอบเขตแบบจำลอง, `2` คือข้อมูลผิดหรือรันไม่สำเร็จ โปรแกรมจะไม่สร้างกราฟใหม่เมื่ออินพุตผิด
+- ดูตัวเลือกเพิ่มเติมด้วย `python -m jfet transfer -h` และ `python -m jfet bias -h`
+
+<a id="project-docs"></a>
+
+## เอกสารโครงการ
+
+| เอกสาร | เนื้อหา |
+|---|---|
+| [แนวคิดและการทบทวน](docs/ideas.md) | เป้าหมายผู้ใช้และข้อเสนอที่พิจารณาร่วมกับ AI |
+| [ข้อกำหนดและสถาปัตยกรรม](docs/design.md) | ขอบเขต หน่วย เกณฑ์ยอมรับ แผนภาพ Mermaid และวิธีหาราก |
+| [หลักฐานการตรวจผล](docs/validation.md) | ค่าคาดหมาย ผลจากโปรแกรม ขั้นตอนแทนค่า และคำสั่งรันซ้ำ |
+| [คำตอบทบทวนก่อนส่ง](docs/review.md) | คำถามท้ายใบงาน 5 ข้อ หน้าที่ของฟังก์ชัน การเลือกราก และหลักฐานแต่ละเกณฑ์ |
+| [ชุดทดสอบ](tests/) | รัน `python -m unittest discover -v` ครบ 32 ข้อ รวมชุดหลัก 21 ข้อ [ทดสอบ UI](tests/test_ui.py) 10 ข้อ และ [ตรวจสมการอิสระ](tests/test_reference.py) 1 ข้อที่เปรียบเทียบ 6,720 ชุดพารามิเตอร์ |
+
+อ้างอิงสมการและกรณีทดสอบจากใบงาน **ENG29 2121 · Lab 05 — Individual JFET Project** ภาค 2/2569 ส่วนที่ใช้ AI ช่วยร่างและสถานะการตรวจของผู้ทำโครงงานระบุในเอกสารที่เกี่ยวข้อง

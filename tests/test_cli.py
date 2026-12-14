@@ -1,0 +1,64 @@
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+
+def run(*args):
+    return subprocess.run([sys.executable, "-B", "-m", "jfet", *args],
+                          capture_output=True, text=True, timeout=40)
+
+
+class CommandTests(unittest.TestCase):
+    def test_bias_default_accepts_j4(self):
+        result = run("bias", "--no-plot")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for value in ("SATURATION", "IDQ = 2 mA", "VGSQ = -2 V", "VDSQ = 9 V"):
+            self.assertIn(value, result.stdout)
+
+    def test_warning_has_no_success_q_point_and_generates_a_plot(self):
+        with tempfile.TemporaryDirectory() as directory:
+            image = Path(directory) / "warning.png"
+            result = run("bias", "--vdd", "6", "--out", image)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertIn("WARNING", result.stdout)
+            self.assertNotIn("IDQ", result.stdout)
+            self.assertIn("VDS >= 2 V", result.stdout)
+            self.assertNotIn("ID =", result.stdout)
+            self.assertNotIn("VGS = -2 V", result.stdout)
+            self.assertNotIn("VDS = 0 V", result.stdout)
+            self.assertTrue(image.is_file())
+
+    def test_cli_uses_custom_parameters(self):
+        result = run("bias", "--vp", "-6", "--idss", "12", "--vdd", "18",
+                     "--rd", "1.5", "--rs", "1", "--no-plot")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("VDSQ = 10.5 V", result.stdout)
+
+    def test_transfer_samples_and_probe(self):
+        result = run("transfer", "--idss", "12", "--vgs", "-2", "--no-plot")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("ID = 3 mA", result.stdout)
+        self.assertIn("201", result.stdout)
+        self.assertNotIn("IDQ", result.stdout)
+
+    def test_invalid_inputs_do_not_replace_a_previous_image(self):
+        with tempfile.TemporaryDirectory() as directory:
+            image = Path(directory) / "previous.png"
+            image.write_bytes(b"old plot")
+            for option, value in [("--vp", "0"), ("--vgs", "0.1")]:
+                with self.subTest(option=option):
+                    result = run("transfer", option, value, "--out", image)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn(option[2:].upper(), result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
+                    self.assertEqual(image.read_bytes(), b"old plot")
+
+    def test_custom_cutoff_plot(self):
+        with tempfile.TemporaryDirectory() as directory:
+            image = Path(directory) / "lab" / "result.png"
+            result = run("transfer", "--sweep", "-6", "-4", "--vgs", "-5", "--out", image)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("CUTOFF", result.stdout)
+            self.assertEqual(image.read_bytes()[:8], b"\x89PNG\r\n\x1a\n")
