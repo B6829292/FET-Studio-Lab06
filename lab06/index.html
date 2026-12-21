@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="author" content="นายองอาจ ผาสุข B6829292">
+  <meta name="theme-color" content="#100f12">
+  <title>FET Studio · Lab 06 · DC Bias &amp; Q-Point Analyzer</title>
+  <link rel="icon" href="mark.svg">
+  <link rel="stylesheet" href="studio.css">
+  <script defer src="model.js"></script>
+  <script defer src="units.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="graphics.js"></script>
+  <script defer src="winter.js"></script>
+  <script defer src="studio.js"></script>
+  <script defer src="music.js"></script>
+</head>
+<body>
+  <canvas id="snow" aria-hidden="true" hidden></canvas>
+  <header>
+    <div class="bar">
+      <div class="brand"><img src="mark.svg" alt="" width="45" height="45">
+        <div><h1>FET Studio <span>Lab 06</span></h1><p>DC Bias &amp; Q-Point Analyzer</p></div>
+      </div>
+      <div id="holiday" aria-hidden="true"></div>
+      <nav>
+        <img id="snowman" src="snowman.png" alt="" width="76" height="78">
+        <button id="snowSwitch" class="icon" aria-label="หิมะ" aria-pressed="false"><i data-icon="snow"></i></button>
+        <div id="musicPlayer">
+          <button id="musicSwitch" class="icon" type="button" aria-pressed="false" title="เล่นเพลง Jingle Bells" aria-label="เล่นเพลง Jingle Bells"><i data-icon="music"></i></button>
+          <button id="musicOptions" class="icon" type="button" aria-label="ปรับระดับเสียงเพลง" title="ปรับระดับเสียงเพลง" aria-controls="musicPanel" aria-expanded="false"><i data-icon="down"></i></button>
+          <div id="musicPanel" hidden>
+            <div class="song"><i data-icon="music"></i><strong>Jingle Bells</strong><small id="musicState">พักเพลง</small></div>
+            <div class="volumeRow">
+              <label for="volume" title="ระดับเสียง"><i data-icon="volume"></i></label>
+              <input type="range" id="volume" min="0" max="100" step="1" value="35" aria-label="ระดับเสียงเพลง">
+              <output id="volumeValue" for="volume">35%</output>
+            </div>
+            <p id="musicError" role="alert" hidden>เล่นเพลงไม่ได้ ลองเปิดใน Chrome หรือ Edge แล้วกดเล่นอีกครั้ง</p>
+          </div>
+        </div>
+        <button id="guide" title="คู่มือการทดลอง" aria-label="คู่มือการทดลอง"><i data-icon="book"></i><span>คู่มือ</span></button>
+        <button id="export" class="primary" aria-label="พิมพ์หรือบันทึก PDF" title="พิมพ์หรือบันทึก PDF"><i data-icon="download"></i><span>Export PDF</span></button>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <aside class="panel">
+      <div class="heading"><h2><i data-icon="sliders"></i>Configuration</h2>
+        <button id="reset" class="plain"><i data-icon="reset"></i>Reset</button>
+      </div>
+      <div class="config">
+        <h3>Device type</h3>
+        <div id="devices" role="group" aria-label="Device type"></div>
+        <label for="case" class="label">Bias circuit</label>
+        <div class="pick"><select id="case" aria-label="Bias circuit"></select><i data-icon="down"></i></div>
+        <form id="controls" autocomplete="off" novalidate></form>
+        <p id="note"></p>
+        <a href="#result" id="mobileLive" hidden></a>
+      </div>
+    </aside>
+    <section class="panel board">
+      <div class="heading">
+        <h2><i data-icon="circuit"></i>Circuit schematic</h2>
+        <div class="tools">
+          <button class="plain icon" id="motion" aria-label="หยุดภาพเคลื่อนไหว" aria-pressed="true"></button>
+          <button class="plain icon" data-expand="circuit" aria-label="ขยายวงจร" title="ขยายวงจร"><i data-icon="expand"></i></button>
+        </div>
+      </div>
+      <div id="circuit"></div>
+    </section>
+    <section class="panel result">
+      <div class="heading"><h2><i data-icon="target"></i>Q-point</h2><span id="badge"></span></div>
+      <div id="result" aria-live="polite" aria-atomic="true"></div>
+      <div id="comparison" hidden></div>
+      <button id="steps"><i data-icon="calc"></i>ดูวิธีคำนวณ<i data-icon="right"></i></button>
+    </section>
+    <div class="plots">
+      <section class="panel graph">
+        <div class="heading"><h2><i data-icon="curve"></i>Transfer characteristic</h2>
+          <button class="plain icon" data-expand="transfer" title="ขยายกราฟ" aria-label="ขยายกราฟ Transfer"><i data-icon="expand"></i></button>
+        </div>
+        <div class="legend"><span class="red" id="functionName">Shockley</span><span class="gold">Bias line</span><span class="dot">Q-point</span></div>
+        <div class="plot" id="transfer"></div>
+      </section>
+      <section class="panel graph">
+        <div class="heading"><h2><i data-icon="line"></i>DC drain load line</h2>
+          <button class="plain icon" data-expand="load" title="ขยายกราฟ" aria-label="ขยายกราฟ Load line"><i data-icon="expand"></i></button>
+        </div>
+        <div class="legend"><span class="blue">Load line</span><span class="dot">Q-point</span></div>
+        <div class="plot" id="load"></div>
+      </section>
+    </div>
+    <div id="printInfo"></div>
+  </main>
+  <footer>
+    <p>ENG29 2121 <span>Computer Programming for Electrical Engineers</span></p>
+    <p class="credit">ผู้จัดทำ <strong>นายองอาจ ผาสุข <bdi>B6829292</bdi></strong></p>
+    <p>N-channel FET · DC analysis</p>
+  </footer>
+  <dialog aria-labelledby="title">
+    <div class="heading"><h2 id="title"></h2><button id="close" class="plain icon" aria-label="ปิด"><i data-icon="close"></i></button></div>
+    <div id="detail"></div>
+  </dialog>
+  <noscript>กรุณาเปิด JavaScript เพื่อคำนวณจุด Q</noscript>
+</body>
+</html>

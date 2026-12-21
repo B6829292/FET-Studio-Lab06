@@ -1,3 +1,31 @@
+# Lab 06 · FET Studio
+
+**ผู้จัดทำ** นายองอาจ ผาสุข B6829292
+
+**ENG29 2121 · Computer Programming for Electrical Engineers · 2/2569**
+
+ทดลอง DC Bias ของ JFET, d-MOSFET และ e-MOSFET ครบ EE01–EE09 เลื่อนปรับพารามิเตอร์แล้วดูจุด Q บนกราฟ Transfer และ Drain Load Line พร้อมแรงดันที่ขา G, D, S และวิธีคำนวณภาษาไทย
+
+[โครงการบน GitHub](https://github.com/B6829292/FET-Studio-Lab06) · [ดาวน์โหลด ZIP](https://github.com/B6829292/FET-Studio-Lab06/archive/refs/heads/main.zip) · [คลิปสาธิต](docs/lab06/demo.webm)
+
+**วิธีเปิดเว็บ** แตก ZIP แล้วดับเบิลคลิก `lab06/index.html` ใน Chrome หรือ Edge เก็บไฟล์ในโฟลเดอร์ `lab06` ไว้ด้วยกัน เว็บทำงานออฟไลน์โดยไม่ต้องติดตั้ง Python หรือเปิดเซิร์ฟเวอร์
+
+Lab 06 พัฒนาต่อจาก [JFET Analyzer ของ Lab 05](https://github.com/B6829292/JFET-Analyzer-Lab05/tree/aeb56cc96c750786157f9caf75067bbd879e000f) โดยใช้วงจร Self-Bias เดิมเป็นกรณี EE02 และ [ตรวจผลเทียบกับโมดูล Python](tests/lab06_compare.py)
+
+[ภาพครบ 9 วงจรและคำอธิบายสมการ](docs/lab06/README.md) · [จอมือถือ](docs/lab06/mobile.png) · [โปรแกรม Python ของ Lab 05](#lab05)
+
+![FET Studio เลือก JFET Self-Bias และแสดงจุด Q บนสองกราฟ](docs/lab06/EE02.png)
+
+เริ่มที่ EE02 แล้วลองเพิ่ม RS เป็น 2 kΩ เพื่อดู [การเปลี่ยนแปลงของจุด Q](docs/lab06/sensitivity.png) กด Reset แล้วลด VDD เป็น 6 V เพื่อดูว่า [เหตุใดจุดตัดจึงยังยืนยันไม่ได้](docs/lab06/warning.png) กด **ดูวิธีคำนวณ** เพื่อตรวจรากและเกณฑ์ saturation หรือ **Export PDF** เพื่อพิมพ์ผล
+
+ลองพิมพ์ VDD = [7.999999 V](docs/lab06/boundary.png) แล้วเปลี่ยนเป็น [8 V](docs/lab06/boundary-pass.png) เพื่อดูว่าเมื่อไรจุด Q ผ่านเกณฑ์ หรือเทียบ [d-MOSFET](docs/lab06/EE04-zero.png) กับ [e-MOSFET](docs/lab06/EE07-zero.png) ที่ VG = 0 V ทั้งคู่
+
+เลือก [หน่วยข้างช่องกรอกและผลลัพธ์](docs/lab06/units.png) ได้โดยค่าจริงคงเดิม ปุ่มโน้ตเปิดเพลงคริสต์มาส กดลูกศรข้างโน้ตเพื่อปรับเสียง เว็บเริ่มแบบเงียบทุกครั้ง
+
+---
+
+<a id="lab05"></a>
+
 # Lab 05 · JFET Analyzer
 
 **ENG29 2121 · Computer Programming for Electrical Engineers · 2/2569**
@@ -47,8 +75,8 @@
 ใช้ Python 3.11 ขึ้นไปสำหรับชุดกราฟนี้ ทดสอบด้วย Python 3.12.10, Matplotlib 3.11.2 และ Textual 8.2.8 หากมี Git ให้เปิด Terminal แล้วดาวน์โหลดโครงการด้วยคำสั่งนี้
 
 ```bash
-git clone https://github.com/B6829292/JFET-Analyzer-Lab05.git
-cd JFET-Analyzer-Lab05
+git clone https://github.com/B6829292/FET-Studio-Lab06.git
+cd FET-Studio-Lab06
 ```
 
 ถ้าดาวน์โหลด ZIP ให้แตกไฟล์แล้วเปิด Terminal ในโฟลเดอร์ที่มี `requirements.txt` และ `lab05.cmd`
