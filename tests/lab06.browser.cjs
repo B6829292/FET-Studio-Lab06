@@ -1,10 +1,10 @@
-// Optional integration test. Requires Playwright and Chrome. No web server.
+// Defaults to the offline page. Pass the local server URL to exercise HTTP.
 const { chromium } = require('playwright');
 const assert = require('node:assert/strict');
 const {pathToFileURL} = require('node:url');
 const path = require('node:path');
 const fs = require('node:fs');
-const url = pathToFileURL(path.resolve(__dirname,'../lab06/index.html')).href;
+const url = process.argv[2] || pathToFileURL(path.resolve(__dirname,'../lab06/index.html')).href;
 const output = process.env.LAB06_CAPTURE;
 (async()=>{
   const browser = await chromium.launch({channel:'chrome',headless:true});

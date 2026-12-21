@@ -1,4 +1,4 @@
-// Exercise the offline page and measure its real Web Audio output in Chromium.
+// Check Web Audio in Chromium from a local file or a running Lab 06 server.
 const {chromium}=require('playwright');
 const {pathToFileURL}=require('node:url');
 const path=require('node:path');
@@ -11,7 +11,9 @@ const assert=require('node:assert/strict');
     page.on('pageerror',error=>errors.push(error.message));
     page.on('console',m=>{if(m.type()==='error')errors.push(m.text())});
     page.setDefaultTimeout(8000);
-    await page.context().setOffline(true);
+    const target=process.argv[2]||path.resolve(__dirname,'../lab06/index.html');
+    const viaHttp=/^https?:\/\//i.test(target);
+    if(!viaHttp)await page.context().setOffline(true);
     await page.addInitScript(()=>{
       const connect=AudioNode.prototype.connect;
       window.outputs=[];
@@ -31,8 +33,7 @@ const assert=require('node:assert/strict');
         return Math.max(...data.map(Math.abs));
       };
     });
-    const file=process.argv[2]||path.resolve(__dirname,'../lab06/index.html');
-    await page.goto(pathToFileURL(file).href);
+    await page.goto(viaHttp?target:pathToFileURL(target).href);
     const get=id=>page.locator('#'+id);
     const switcher=get('musicSwitch');
     assert.equal(await switcher.count(),1,'the lab needs its music toggle');
@@ -81,6 +82,6 @@ const assert=require('node:assert/strict');
     await page.reload();
     assert.equal(await page.evaluate(()=>window.outputs.length),0);
     assert.deepEqual(errors,[]);
-    console.log('Music OK: silent start, audible output, mute, pause/resume, independent controls, seven widths, offline reload');
+    console.log('Music OK: silent start, audible output, mute, pause/resume, independent controls, seven widths, '+(viaHttp?'HTTP':'offline')+' reload');
   } finally {await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1});
